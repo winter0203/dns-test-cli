@@ -1,0 +1,52 @@
+[
+  {
+    "id": "onedns-pure",
+    "name": "OneDNS Pure",
+    "group": "cn",
+    "site": "https://www.onedns.net/",
+    "udp": [
+      "117.50.10.10",
+      "52.80.52.52"
+    ],
+    "udp6": [
+      "2400:7fc0:849e:200::8",
+      "2404:c2c0:85d8:901::8"
+    ],
+    "dot": {
+      "host": "dot-pure.onedns.net"
+    },
+    "doh": {
+      "url": "https://doh-pure.onedns.net/dns-query"
+    }
+  },
+  {
+    "id": "onedns-block",
+    "name": "OneDNS Block",
+    "group": "cn",
+    "site": "https://www.onedns.net/",
+    "udp": [
+      "117.50.22.22",
+      "52.80.66.66"
+    ],
+    "udp6": [
+      "2400:7fc0:849e:200::4",
+      "2404:c2c0:85d8:901::4"
+    ],
+    "dot": {
+      "host": "dot.onedns.net"
+    },
+    "doh": {
+      "url": "https://doh.onedns.net/dns-query"
+    }
+  },
+  {
+    "id": "onedns-family",
+    "name": "OneDNS Family",
+    "group": "cn",
+    "site": "https://www.onedns.net/",
+    "udp": [
+      "117.50.60.30",
+      "52.80.60.30"
+    ]
+  }
+]
