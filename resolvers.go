@@ -18,6 +18,9 @@ import (
 //go:embed resolvers.json
 var builtinList []byte
 
+//go:embed local-resolvers.json
+var localResolverData []byte
+
 const listURL = "https://dns.1ms.dog/resolvers.json"
 
 type endpoint struct {
@@ -66,6 +69,26 @@ func parseList(b []byte) (*list, error) {
 }
 
 // loadList: a local file, else the site's current list, else the built-in one.
+// addLocalResolvers keeps CLI-maintained profiles available when the upstream list
+// is refreshed or temporarily unavailable.
+func addLocalResolvers(l *list) {
+	var extra []resolver
+	if err := json.Unmarshal(localResolverData, &extra); err != nil {
+		return // embedded JSON is validated by tests
+	}
+	seen := make(map[string]bool, len(l.Resolvers))
+	for _, r := range l.Resolvers {
+		seen[r.ID] = true
+	}
+	for _, r := range extra {
+		if r.ID == "" || seen[r.ID] {
+			continue
+		}
+		l.Resolvers = append(l.Resolvers, r)
+		seen[r.ID] = true
+	}
+}
+
 func loadList(file string, offline bool) (*list, string, error) {
 	if file != "" {
 		b, err := os.ReadFile(file)
@@ -85,12 +108,14 @@ func loadList(file string, offline bool) (*list, string, error) {
 			res.Body.Close()
 			if err == nil && res.StatusCode == 200 {
 				if l, err := parseList(b); err == nil {
+					addLocalResolvers(l)
 					return l, "dns.1ms.dog", nil
 				}
 			}
 		}
 	}
 	l, err := parseList(builtinList)
+	addLocalResolvers(l)
 	if offline {
 		return l, "offline", err // asked for: no note that the site did not answer
 	}
