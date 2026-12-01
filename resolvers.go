@@ -68,7 +68,6 @@ func parseList(b []byte) (*list, error) {
 	return &l, nil
 }
 
-// loadList: a local file, else the site's current list, else the built-in one.
 // addLocalResolvers keeps CLI-maintained profiles available when the upstream list
 // is refreshed or temporarily unavailable.
 func addLocalResolvers(l *list) {
@@ -89,6 +88,7 @@ func addLocalResolvers(l *list) {
 	}
 }
 
+// loadList: a local file, else the site's current list, else the built-in one.
 func loadList(file string, offline bool) (*list, string, error) {
 	if file != "" {
 		b, err := os.ReadFile(file)
