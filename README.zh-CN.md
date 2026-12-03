@@ -19,7 +19,7 @@
 
 ## 下载
 
-前往 [GitHub Releases](https://github.com/winter0203/dns-test-for-android/releases) 下载 APK。
+前往 [GitHub Releases](https://github.com/winter0203/dns-test-cli/releases) 下载 APK。
 
 当前构建面向 **arm64-v8a** 设备，最低支持 **Android 7.0（API 24）**。目前不提供 armeabi-v7a、x86 或 x86_64 APK。
 
