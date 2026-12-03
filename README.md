@@ -19,7 +19,7 @@ The app is built with Kotlin, Jetpack Compose and a Go-based DNS testing engine 
 
 ## Download
 
-Get the APK from [GitHub Releases](https://github.com/winter0203/dns-test-for-android/releases).
+Get the APK from [GitHub Releases](https://github.com/winter0203/dns-test-cli/releases).
 
 Current builds target **arm64-v8a** devices and require **Android 7.0 (API 24)** or later. APKs for armeabi-v7a, x86 and x86_64 are not currently provided.
 
