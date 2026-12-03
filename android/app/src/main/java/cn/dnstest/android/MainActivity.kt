@@ -102,12 +102,6 @@ private data class DnsGroup(
             .minOfOrNull { it.medianMs!! }
 }
 
-private val regionOptions = listOf(
-    "global" to "全球",
-    "cn" to "中国",
-    "region" to "海外"
-)
-
 private val protocolOptions = listOf(
     "udp" to "UDP",
     "tcp" to "TCP",
@@ -122,7 +116,6 @@ private fun DnsTestScreen() {
     val scope = rememberCoroutineScope()
     val selectedProtocols = remember { mutableStateListOf("udp", "tcp", "dot", "doh", "doq") }
 
-    var selectedRegion by remember { mutableStateOf("cn") }
     var rounds by remember { mutableStateOf(10f) }
     var useIpv6 by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf(false) }
@@ -156,31 +149,10 @@ private fun DnsTestScreen() {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "在当前手机网络中实测公共 DNS，结果不会上传。",
+                text = "在当前手机网络中测试全部公共 DNS，结果不会上传。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("测试地区", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    regionOptions.forEach { option ->
-                        FilterChip(
-                            selected = selectedRegion == option.first,
-                            onClick = { selectedRegion = option.first },
-                            label = { Text(option.second) }
-                        )
-                    }
-                }
-            }
         }
 
         Card(
@@ -246,7 +218,6 @@ private fun DnsTestScreen() {
                 error = null
                 results = emptyList()
                 val args = buildList {
-                    if (selectedRegion.isNotBlank()) addAll(listOf("-g", selectedRegion))
                     if (selectedProtocols.size != protocolOptions.size) {
                         addAll(listOf("-p", selectedProtocols.joinToString(",")))
                     }
