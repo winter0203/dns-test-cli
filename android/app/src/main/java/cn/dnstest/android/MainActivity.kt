@@ -86,10 +86,9 @@ private data class DnsResult(
 )
 
 private val regionOptions = listOf(
-    "" to "全部",
-    "cn" to "中国大陆",
     "global" to "全球",
-    "region" to "其他地区"
+    "cn" to "中国",
+    "region" to "海外"
 )
 
 private val protocolOptions = listOf(
@@ -109,7 +108,6 @@ private fun DnsTestScreen() {
     var selectedRegion by remember { mutableStateOf("cn") }
     var rounds by remember { mutableStateOf(10f) }
     var useIpv6 by remember { mutableStateOf(false) }
-    var offline by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var latestRaw by remember { mutableStateOf("") }
@@ -213,13 +211,6 @@ private fun DnsTestScreen() {
                     }
                     Switch(checked = useIpv6, onCheckedChange = { useIpv6 = it })
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("离线模式")
-                        Text("使用应用内置 DNS 列表，不获取在线更新", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = offline, onCheckedChange = { offline = it })
-                }
             }
         }
 
@@ -235,7 +226,6 @@ private fun DnsTestScreen() {
                     }
                     addAll(listOf("-n", rounds.toInt().toString(), "-C", "8", "-t", "2s"))
                     add(if (useIpv6) "-6" else "-4")
-                    if (offline) add("--offline")
                 }.joinToString(" ")
 
                 scope.launch {
