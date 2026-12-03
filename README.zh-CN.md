@@ -9,7 +9,7 @@
 ## 功能
 
 - **五种 DNS 协议**：UDP、TCP、DNS over TLS（DoT）、DNS over HTTPS（DoH）和 DNS over QUIC（DoQ）。
-- **三个测试地区**：全球、中国、海外，可按地区筛选 DNS 列表。
+- **测试全部 DNS**：默认覆盖全球、中国及其他地区的 DNS，无需手动选择地区。
 - **IPv4 / IPv6**：选择使用 IPv4 或 IPv6 网络进行测试。
 - **测试轮数可调**：2–20 轮，默认 10 轮。
 - **对比当前网络 DNS**：自动读取 Android 当前网络的 DNS 地址，并将其加入测试结果。
