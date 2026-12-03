@@ -93,7 +93,6 @@ private data class DnsResult(
 
 private data class DnsGroup(
     val resolver: String,
-    val address: String,
     val results: List<DnsResult>
 ) {
     val bestLatencyMs: Double?
@@ -132,8 +131,8 @@ private fun DnsTestScreen() {
     val best = results.filter { it.up && it.medianMs != null }
         .minByOrNull { it.medianMs ?: Double.MAX_VALUE }
     val groupedResults = results
-        .groupBy { it.resolver to it.address }
-        .map { (key, items) -> DnsGroup(key.first, key.second, items) }
+        .groupBy { it.resolver.trim().lowercase(Locale.ROOT) }
+        .map { (_, items) -> DnsGroup(items.first().resolver.trim(), items) }
         .sortedWith(
             compareBy<DnsGroup> { it.bestLatencyMs == null }
                 .thenBy { it.bestLatencyMs ?: Double.MAX_VALUE }
@@ -341,14 +340,7 @@ private fun DnsTestScreen() {
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(group.resolver, fontWeight = FontWeight.SemiBold)
-                            Text(
-                                group.address,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(group.resolver, fontWeight = FontWeight.SemiBold)
                         group.results.forEachIndexed { index, item ->
                             if (index > 0) {
                                 androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -357,12 +349,21 @@ private fun DnsTestScreen() {
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    item.protocol.uppercase(Locale.ROOT),
+                                Column(
                                     modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        item.protocol.uppercase(Locale.ROOT),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        item.address,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         if (item.up) formatMs(item.medianMs) else "无应答",
