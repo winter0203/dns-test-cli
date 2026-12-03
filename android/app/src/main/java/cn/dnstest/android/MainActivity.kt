@@ -90,6 +90,16 @@ private data class DnsResult(
     val error: String?
 )
 
+private data class DnsGroup(
+    val resolver: String,
+    val address: String,
+    val results: List<DnsResult>
+) {
+    val bestLatencyMs: Double?
+        get() = results.filter { it.up && it.medianMs != null }
+            .minOfOrNull { it.medianMs!! }
+}
+
 private val regionOptions = listOf(
     "global" to "全球",
     "cn" to "中国",
@@ -118,7 +128,16 @@ private fun DnsTestScreen() {
     var latestRaw by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<DnsResult>>(emptyList()) }
 
-    val best = results.filter { it.up && it.score != null }.minByOrNull { it.score ?: Double.MAX_VALUE }
+    val best = results.filter { it.up && it.medianMs != null }
+        .minByOrNull { it.medianMs ?: Double.MAX_VALUE }
+    val groupedResults = results
+        .groupBy { it.resolver to it.address }
+        .map { (key, items) -> DnsGroup(key.first, key.second, items) }
+        .sortedWith(
+            compareBy<DnsGroup> { it.bestLatencyMs == null }
+                .thenBy { it.bestLatencyMs ?: Double.MAX_VALUE }
+                .thenBy { it.resolver.lowercase(Locale.ROOT) }
+        )
     val canStart = !running && selectedProtocols.isNotEmpty()
 
     Column(
@@ -312,37 +331,53 @@ private fun DnsTestScreen() {
                 }
             }
 
-            results.take(60).forEach { item ->
+            groupedResults.take(60).forEach { group ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(item.resolver, fontWeight = FontWeight.SemiBold)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(group.resolver, fontWeight = FontWeight.SemiBold)
                             Text(
-                                "${item.protocol.uppercase(Locale.ROOT)} · ${item.address}",
+                                group.address,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                        group.results.forEachIndexed { index, item ->
+                            if (index > 0) {
+                                androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    item.protocol.uppercase(Locale.ROOT),
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        if (item.up) formatMs(item.medianMs) else "无应答",
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (item.up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                    )
+                                    Text(
+                                        "无应答率 ${(item.noAnswerRate * 100).toInt()}%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                             if (!item.up && !item.error.isNullOrBlank()) {
                                 Text(item.error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
-                        }
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                if (item.up) formatMs(item.medianMs) else "无应答",
-                                fontWeight = FontWeight.Bold,
-                                color = if (item.up) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                            )
-                            Text(
-                                "无应答率 ${(item.noAnswerRate * 100).toInt()}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
                         }
                     }
                 }
