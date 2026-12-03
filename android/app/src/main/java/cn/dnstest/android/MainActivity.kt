@@ -84,6 +84,8 @@ private data class DnsResult(
     val resolver: String,
     val protocol: String,
     val address: String,
+    val host: String,
+    val url: String,
     val up: Boolean,
     val medianMs: Double?,
     val noAnswerRate: Double,
@@ -359,7 +361,11 @@ private fun DnsTestScreen() {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        item.address,
+                                        when (item.protocol.lowercase(Locale.ROOT)) {
+                                            "dot", "doq" -> item.host.ifBlank { item.address }
+                                            "doh" -> item.url.ifBlank { item.host.ifBlank { item.address } }
+                                            else -> item.address
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -430,6 +436,8 @@ private fun parseResults(raw: String): Pair<List<DnsResult>, String?> {
                     resolver = item.optString("name", item.optString("resolver")),
                     protocol = item.optString("proto"),
                     address = item.optString("address"),
+                    host = item.optString("host"),
+                    url = item.optString("url"),
                     up = item.optBoolean("up"),
                     medianMs = median,
                     noAnswerRate = item.optDouble("loss", 0.0),
