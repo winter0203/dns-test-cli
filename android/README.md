@@ -7,7 +7,7 @@ For user-facing feature details, privacy notes and download links, see the repos
 ## Current app capabilities
 
 - UDP, TCP, DNS over TLS, DNS over HTTPS and DNS over QUIC tests.
-- Resolver groups: Global, China and Overseas.
+- Tests all available resolver groups by default; there is no region selector.
 - IPv4 / IPv6 selection and configurable test rounds.
 - Includes DNS servers discovered from Android's active network.
 - Groups protocol results by resolver and sorts resolver cards by the lowest successful latency.
