@@ -9,7 +9,7 @@ The app is built with Kotlin, Jetpack Compose and a Go-based DNS testing engine 
 ## Features
 
 - **Five DNS transports:** UDP, TCP, DNS over TLS (DoT), DNS over HTTPS (DoH) and DNS over QUIC (DoQ).
-- **Three resolver regions:** Global, China and Overseas.
+- **All resolvers by default:** Tests resolvers across global, China and other regions without a region filter.
 - **IPv4 and IPv6:** Choose the IP family used for the test.
 - **Configurable test rounds:** 2–20 rounds, defaulting to 10.
 - **Compare your current DNS:** Reads DNS server addresses from Android's active network and includes them in the results.
