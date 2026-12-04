@@ -76,10 +76,15 @@ func addLocalResolvers(l *list) {
 	if err := json.Unmarshal(localResolverData, &extra); err != nil {
 		return // embedded JSON is validated by tests
 	}
+
 	seen := make(map[string]bool, len(l.Resolvers))
-	for _, r := range l.Resolvers { seen[r.ID] = true }
+	for _, r := range l.Resolvers {
+		seen[r.ID] = true
+	}
 	for _, r := range extra {
-		if r.ID == "" || seen[r.ID] { continue }
+		if r.ID == "" || seen[r.ID] {
+			continue
+		}
 		l.Resolvers = append(l.Resolvers, r)
 		seen[r.ID] = true
 	}
